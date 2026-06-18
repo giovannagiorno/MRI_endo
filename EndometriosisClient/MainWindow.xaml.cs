@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
+using System.ComponentModel;
 
 namespace EndometriosisClient
 {
@@ -14,6 +15,8 @@ namespace EndometriosisClient
         private readonly FileStorageService _fileStorageService;
         private readonly OnnxSegmentationService _segmentationService;
         private readonly AppUser _currentUser;
+
+        public bool LogoutRequested { get; private set; }
 
         private string _selectedMriFilePath = string.Empty;
 
@@ -28,6 +31,34 @@ namespace EndometriosisClient
             _segmentationService = new OnnxSegmentationService();
 
             Title = $"Система анализа МРТ — {_currentUser.FullName}";
+        }
+
+        private void LogoutButton_Click(object sender, RoutedEventArgs e)
+        {
+            LogoutRequested = true;
+            Close();
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            // Если пользователь нажал крестик, спрашиваем,
+            // действительно ли он хочет завершить программу.
+            if (!LogoutRequested)
+            {
+                MessageBoxResult result = MessageBox.Show(
+                    "Завершить работу программы?",
+                    "Подтверждение",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result != MessageBoxResult.Yes)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+            }
+
+            base.OnClosing(e);
         }
 
         private void SelectMriFileButton_Click(object sender, RoutedEventArgs e)
@@ -154,6 +185,7 @@ namespace EndometriosisClient
             _selectedMriFilePath = string.Empty;
             StatusTextBlock.Text = "Форма очищена.";
         }
+
 
         private void OpenStudyListButton_Click(object sender, RoutedEventArgs e)
         {

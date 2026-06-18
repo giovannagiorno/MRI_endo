@@ -36,17 +36,25 @@
             <PasswordBox x:Name="DoctorPasswordBox" Height="28"/>
         </StackPanel>
 
-        <StackPanel Grid.Row="4" Orientation="Horizontal">
+        <StackPanel Grid.Row="4"
+            Orientation="Horizontal">
+
             <Button Content="Добавить врача"
-                    Width="150"
-                    Height="35"
-                    Margin="0,0,10,0"
-                    Click="AddDoctorButton_Click"/>
+                Width="110"
+                Height="40"
+                Margin="0,0,12,0"
+                Click="AddDoctorButton_Click"/>
 
             <Button Content="Открыть все исследования"
-                    Width="190"
-                    Height="35"
-                    Click="OpenStudiesButton_Click"/>
+                Width="160"
+                Height="40"
+                Margin="0,0,12,0"
+                Click="OpenStudiesButton_Click"/>
+
+            <Button Content="Выйти из аккаунта"
+                Width="110"
+                Height="40"
+                Click="LogoutButton_Click"/>
         </StackPanel>
 
         <TextBlock x:Name="StatusTextBlock"

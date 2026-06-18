@@ -43,22 +43,47 @@ namespace EndometriosisClient.Services
             if (!File.Exists(modelPath))
                 throw new FileNotFoundException("ONNX-модель не найдена.", modelPath);
 
-            var options = CreateSessionOptions();
-
-            _session = new InferenceSession(modelPath, options);
+            _session = CreateInferenceSession(modelPath);
 
             _inputName = _session.InputMetadata.Keys.First();
             _outputName = _session.OutputMetadata.Keys.First();
         }
 
-        private static SessionOptions CreateSessionOptions()
+        private static InferenceSession CreateInferenceSession(string modelPath)
+        {
+            try
+            {
+                var directMlOptions = CreateDirectMlSessionOptions();
+                return new InferenceSession(modelPath, directMlOptions);
+            }
+            catch
+            {
+                var cpuOptions = CreateCpuSessionOptions();
+                return new InferenceSession(modelPath, cpuOptions);
+            }
+        }
+
+        private static SessionOptions CreateDirectMlSessionOptions()
+        {
+            var options = new SessionOptions
+            {
+                GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
+                ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
+                EnableMemoryPattern = false
+            };
+
+            options.AppendExecutionProvider_DML(0);
+
+            return options;
+        }
+
+        private static SessionOptions CreateCpuSessionOptions()
         {
             var options = new SessionOptions
             {
                 GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
             };
 
-            // сейчас используется CPU.
             options.AppendExecutionProvider_CPU();
 
             return options;

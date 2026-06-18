@@ -120,14 +120,14 @@
             HorizontalAlignment="Center">
             <Button x:Name="SaveButton"
             Content="Сохранить"
-            Width="160"
+            Width="120"
             Height="40"
             FontSize="14"
             Margin="0,0,10,0"
             Click="SaveButton_Click"/>
 
             <Button Content="Очистить"
-            Width="160"
+            Width="120"
             Height="40"
             FontSize="14"
             Margin="0,0,10,0"
@@ -137,7 +137,13 @@
             Width="180"
             Height="40"
             FontSize="14"
+                    Margin="0,0,10,0"
             Click="OpenStudyListButton_Click"/>
+
+            <Button Content="Выйти из аккаунта"
+            Width="120"
+            Height="40"
+            Click="LogoutButton_Click"/>
         </StackPanel>
 
         <Border Grid.Row="12"

@@ -21,12 +21,15 @@ namespace EndometriosisClient
             string login = LoginTextBox.Text.Trim();
             string password = PasswordBox.Password;
 
-            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
+            if (string.IsNullOrWhiteSpace(login) ||
+                string.IsNullOrWhiteSpace(password))
             {
-                MessageBox.Show("Введите логин и пароль.",
+                MessageBox.Show(
+                    "Введите логин и пароль.",
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+
                 return;
             }
 
@@ -34,32 +37,19 @@ namespace EndometriosisClient
 
             if (user == null)
             {
-                MessageBox.Show("Неверный логин или пароль.",
+                MessageBox.Show(
+                    "Неверный логин или пароль.",
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+
                 return;
             }
 
             LoggedUser = user;
+
+            // Закрывает окно авторизации и передаёт управление App.xaml.cs
             DialogResult = true;
-
-            try
-            {
-                var mainWindow = new MainWindow(user);
-                Application.Current.MainWindow = mainWindow;
-                mainWindow.Show();
-
-                Close();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Не удалось открыть главное окно:\n{ex.Message}",
-                    "Ошибка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
@@ -71,11 +61,15 @@ namespace EndometriosisClient
 
             bool? result = registrationWindow.ShowDialog();
 
-            if (result == true && registrationWindow.RegisteredUser != null)
+            if (result == true &&
+                registrationWindow.RegisteredUser != null)
             {
-                LoggedUser = registrationWindow.RegisteredUser;
-                DialogResult = true;
-                Close();
+                // После регистрации остаёмся в окне авторизации.
+                // Автоматически подставляем созданный логин.
+                LoginTextBox.Text = registrationWindow.RegisteredUser.Login;
+
+                PasswordBox.Clear();
+                PasswordBox.Focus();
             }
         }
     }

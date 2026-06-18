@@ -1,7 +1,8 @@
-﻿using System;
-using System.Windows;
-using EndometriosisClient.Models;
+﻿using EndometriosisClient.Models;
 using EndometriosisClient.Services;
+using System;
+using System.ComponentModel;
+using System.Windows;
 
 namespace EndometriosisClient
 {
@@ -9,6 +10,8 @@ namespace EndometriosisClient
     {
         private readonly AppUser _currentUser;
         private readonly DatabaseService _databaseService;
+
+        public bool LogoutRequested { get; private set; }
 
         public AdminWindow(AppUser currentUser)
         {
@@ -54,6 +57,32 @@ namespace EndometriosisClient
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
+        }
+
+        private void LogoutButton_Click(object sender, RoutedEventArgs e)
+        {
+            LogoutRequested = true;
+            Close();
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            if (!LogoutRequested)
+            {
+                MessageBoxResult result = MessageBox.Show(
+                    "Завершить работу программы?",
+                    "Подтверждение",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result != MessageBoxResult.Yes)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+            }
+
+            base.OnClosing(e);
         }
 
         private void OpenStudiesButton_Click(object sender, RoutedEventArgs e)

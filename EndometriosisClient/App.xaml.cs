@@ -63,8 +63,24 @@ namespace EndometriosisClient
             if (_isShuttingDown)
                 return;
 
-            // После закрытия кабинета пользователя снова показываем окно входа.
-            ShowLoginWindow();
+            bool logoutRequested = sender switch
+            {
+                MainWindow mainWindow => mainWindow.LogoutRequested,
+                AdminWindow adminWindow => adminWindow.LogoutRequested,
+                _ => false
+            };
+
+            if (logoutRequested)
+            {
+                // Пользователь нажал «Выйти из аккаунта».
+                ShowLoginWindow();
+            }
+            else
+            {
+                // Пользователь закрыл кабинет крестиком.
+                _isShuttingDown = true;
+                Shutdown();
+            }
         }
     }
 }
