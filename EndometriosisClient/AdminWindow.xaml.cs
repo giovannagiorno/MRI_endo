@@ -3,6 +3,7 @@ using EndometriosisClient.Services;
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
 
 namespace EndometriosisClient
 {
@@ -21,6 +22,12 @@ namespace EndometriosisClient
             _databaseService = new DatabaseService();
 
             Title = $"Панель администратора — {_currentUser.FullName}";
+            Loaded += AdminWindow_Loaded;
+        }
+
+        private void AdminWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            DoctorFullNameTextBox.Focus();
         }
 
         private void AddDoctorButton_Click(object sender, RoutedEventArgs e)
@@ -44,11 +51,16 @@ namespace EndometriosisClient
 
                 var doctor = _databaseService.AddDoctor(fullName, login, password);
 
-                StatusTextBlock.Text = $"Врач успешно добавлен. ID: {doctor.Id}";
+                MessageBox.Show(
+                    $"Врач успешно добавлен.\nID: {doctor.Id}",
+                    "Добавление врача",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
 
                 DoctorFullNameTextBox.Clear();
                 DoctorLoginTextBox.Clear();
                 DoctorPasswordBox.Clear();
+                DoctorFullNameTextBox.Focus();
             }
             catch (Exception ex)
             {
@@ -57,6 +69,12 @@ namespace EndometriosisClient
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
+        }
+
+        private void OpenStudiesButton_Click(object sender, RoutedEventArgs e)
+        {
+            var studyListWindow = new StudyListWindow(_currentUser);
+            studyListWindow.ShowDialog();
         }
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
@@ -85,10 +103,32 @@ namespace EndometriosisClient
             base.OnClosing(e);
         }
 
-        private void OpenStudiesButton_Click(object sender, RoutedEventArgs e)
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            var studyListWindow = new StudyListWindow(_currentUser);
-            studyListWindow.ShowDialog();
+            if (e.ButtonState == MouseButtonState.Pressed)
+                DragMove();
+        }
+
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                AddDoctorButton_Click(sender, new RoutedEventArgs());
+            }
+            else if (e.Key == Key.Escape)
+            {
+                Close();
+            }
         }
     }
 }

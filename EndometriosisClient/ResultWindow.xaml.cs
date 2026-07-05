@@ -1,6 +1,8 @@
 ﻿using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
@@ -24,30 +26,39 @@ namespace EndometriosisClient
             _previewImagePath = previewImagePath;
             _resultImagePath = resultImagePath;
 
-            PatientInfoTextBlock.Text = $"Пациент: {patientName}, возраст: {patientAge}";
-            StudyInfoTextBlock.Text = $"Файл исследования: {fileName}";
-            ConclusionTextBlock.Text = $"Заключение: {conclusion}";
+            PatientNameTextBlock.Text = patientName;
+            PatientAgeTextBlock.Text = $"{patientAge} лет";
+            StudyInfoTextBlock.Text = fileName;
+            ConclusionTextBlock.Text = conclusion;
 
             LoadImage(PreviewImage, previewImagePath, "Файл превью МРТ не найден.");
             LoadImage(ResultImage, resultImagePath, "Файл изображения результата не найден.");
         }
 
-        private void LoadImage(System.Windows.Controls.Image imageControl, string imagePath, string errorMessage)
+        private static void LoadImage(
+            System.Windows.Controls.Image imageControl,
+            string imagePath,
+            string errorMessage)
         {
-            if (File.Exists(imagePath))
+            if (!File.Exists(imagePath))
             {
-                var bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.UriSource = new Uri(imagePath, UriKind.Absolute);
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.EndInit();
+                MessageBox.Show(
+                    errorMessage,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
 
-                imageControl.Source = bitmap;
-            }
-            else
-            {
-                MessageBox.Show(errorMessage, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(imagePath, UriKind.Absolute);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            bitmap.EndInit();
+            bitmap.Freeze();
+
+            imageControl.Source = bitmap;
         }
 
         private void DownloadResultsButton_Click(object sender, RoutedEventArgs e)
@@ -70,7 +81,6 @@ namespace EndometriosisClient
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-
                 return;
             }
 
@@ -93,6 +103,17 @@ namespace EndometriosisClient
                 "Готово",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
+        }
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+                DragMove();
+        }
+
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

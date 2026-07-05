@@ -145,6 +145,7 @@ namespace EndometriosisClient.Services
                     Age = study.Patient?.Age ?? 0,
                     DoctorName = study.Patient?.Doctor?.FullName ?? "Неизвестно",
                     FileName = study.FileName,
+                    MriFilePath = study.FilePath,
                     UploadDate = study.UploadDate,
                     Status = result?.Status ?? "нет результата",
                     Conclusion = result?.Conclusion ?? "Результат отсутствует",
@@ -154,6 +155,41 @@ namespace EndometriosisClient.Services
             }).ToList();
 
             return items;
+        }
+
+        // удаляет исследование, связанные результаты и запись пациента,
+        // если у пациента больше не осталось исследований
+        public bool DeleteStudy(int studyId)
+        {
+            using var db = new AppDbContext();
+
+            var study = db.MRIStudies
+                .FirstOrDefault(s => s.Id == studyId);
+
+            if (study == null)
+                return false;
+
+            var results = db.SegmentationResults
+                .Where(r => r.MRIStudyId == studyId)
+                .ToList();
+
+            db.SegmentationResults.RemoveRange(results);
+            db.MRIStudies.Remove(study);
+
+            bool patientHasOtherStudies = db.MRIStudies
+                .Any(s => s.PatientId == study.PatientId && s.Id != studyId);
+
+            if (!patientHasOtherStudies)
+            {
+                var patient = db.Patients
+                    .FirstOrDefault(p => p.Id == study.PatientId);
+
+                if (patient != null)
+                    db.Patients.Remove(patient);
+            }
+
+            db.SaveChanges();
+            return true;
         }
     }
 
@@ -165,6 +201,7 @@ namespace EndometriosisClient.Services
         public string PatientName { get; set; }
         public int Age { get; set; }
         public string FileName { get; set; }
+        public string MriFilePath { get; set; }
         public System.DateTime UploadDate { get; set; }
         public string Status { get; set; }
         public string Conclusion { get; set; }

@@ -26,7 +26,7 @@ namespace EndometriosisClient.Services
         private const int StrideH = 64;
         private const int StrideW = 64;
 
-        private const float Threshold = 0.5f;
+        private const float Threshold = 0.6f;
         private const int MinVoxels = 20;
 
         private const bool OnnxOutputAlreadyHasSigmoid = true;
@@ -108,6 +108,9 @@ namespace EndometriosisClient.Services
 
             byte[] ovaryMask = CreateMask(prediction.OvaryProb, Threshold);
             byte[] endoMask = CreateMask(prediction.EndoProb, Threshold);
+
+            // Постобработка результата сегментации
+            endoMask = PostProcessMask(endoMask, depth, height, width);
 
             int endoVoxels = endoMask.Count(v => v > 0);
             bool detected = endoVoxels >= MinVoxels;
@@ -350,6 +353,194 @@ namespace EndometriosisClient.Services
             }
 
             return mask;
+        }
+
+        private static byte[] PostProcessMask(byte[] mask, int depth, int height, int width)
+        {
+            // 1. Убираем мелкие шумовые области и оставляем только самый крупный компонент
+            mask = KeepLargestComponent(mask, depth, height, width);
+
+            // 2. Немного расширяем маску, чтобы закрыть мелкие разрывы
+            mask = Dilate2D(mask, depth, height, width, iterations: 1);
+
+            // 3. Немного сужаем обратно, чтобы область не стала слишком большой
+            mask = Erode2D(mask, depth, height, width, iterations: 1);
+
+            // 4. Ещё раз оставляем крупнейший компонент после сглаживания
+            mask = KeepLargestComponent(mask, depth, height, width);
+
+            return mask;
+        }
+
+        private static byte[] KeepLargestComponent(byte[] mask, int depth, int height, int width)
+        {
+            var visited = new bool[mask.Length];
+            var bestComponent = new List<int>();
+            var currentComponent = new List<int>();
+
+            int[] dz = { 0, 0, 0, 0, 1, -1 };
+            int[] dy = { -1, 1, 0, 0, 0, 0 };
+            int[] dx = { 0, 0, -1, 1, 0, 0 };
+
+            for (int z = 0; z < depth; z++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        int startIndex = Index(z, y, x, height, width);
+
+                        if (mask[startIndex] == 0 || visited[startIndex])
+                            continue;
+
+                        currentComponent.Clear();
+
+                        var queue = new Queue<(int z, int y, int x)>();
+                        queue.Enqueue((z, y, x));
+                        visited[startIndex] = true;
+
+                        while (queue.Count > 0)
+                        {
+                            var current = queue.Dequeue();
+                            int currentIndex = Index(current.z, current.y, current.x, height, width);
+                            currentComponent.Add(currentIndex);
+
+                            for (int i = 0; i < 6; i++)
+                            {
+                                int nz = current.z + dz[i];
+                                int ny = current.y + dy[i];
+                                int nx = current.x + dx[i];
+
+                                if (nz < 0 || nz >= depth ||
+                                    ny < 0 || ny >= height ||
+                                    nx < 0 || nx >= width)
+                                    continue;
+
+                                int neighborIndex = Index(nz, ny, nx, height, width);
+
+                                if (mask[neighborIndex] == 0 || visited[neighborIndex])
+                                    continue;
+
+                                visited[neighborIndex] = true;
+                                queue.Enqueue((nz, ny, nx));
+                            }
+                        }
+
+                        if (currentComponent.Count > bestComponent.Count)
+                        {
+                            bestComponent = new List<int>(currentComponent);
+                        }
+                    }
+                }
+            }
+
+            var result = new byte[mask.Length];
+
+            foreach (int index in bestComponent)
+                result[index] = 1;
+
+            return result;
+        }
+
+        private static byte[] Dilate2D(byte[] mask, int depth, int height, int width, int iterations)
+        {
+            byte[] result = mask;
+
+            for (int iteration = 0; iteration < iterations; iteration++)
+            {
+                var next = new byte[result.Length];
+
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int y = 0; y < height; y++)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            bool hasMask = false;
+
+                            for (int yy = -1; yy <= 1; yy++)
+                            {
+                                for (int xx = -1; xx <= 1; xx++)
+                                {
+                                    int ny = y + yy;
+                                    int nx = x + xx;
+
+                                    if (ny < 0 || ny >= height || nx < 0 || nx >= width)
+                                        continue;
+
+                                    if (result[Index(z, ny, nx, height, width)] > 0)
+                                    {
+                                        hasMask = true;
+                                        break;
+                                    }
+                                }
+
+                                if (hasMask)
+                                    break;
+                            }
+
+                            if (hasMask)
+                                next[Index(z, y, x, height, width)] = 1;
+                        }
+                    }
+                }
+
+                result = next;
+            }
+
+            return result;
+        }
+
+        private static byte[] Erode2D(byte[] mask, int depth, int height, int width, int iterations)
+        {
+            byte[] result = mask;
+
+            for (int iteration = 0; iteration < iterations; iteration++)
+            {
+                var next = new byte[result.Length];
+
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int y = 0; y < height; y++)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            bool allMask = true;
+
+                            for (int yy = -1; yy <= 1; yy++)
+                            {
+                                for (int xx = -1; xx <= 1; xx++)
+                                {
+                                    int ny = y + yy;
+                                    int nx = x + xx;
+
+                                    if (ny < 0 || ny >= height || nx < 0 || nx >= width)
+                                    {
+                                        allMask = false;
+                                        break;
+                                    }
+
+                                    if (result[Index(z, ny, nx, height, width)] == 0)
+                                    {
+                                        allMask = false;
+                                        break;
+                                    }
+                                }
+
+                                if (!allMask)
+                                    break;
+                            }
+
+                            if (allMask)
+                                next[Index(z, y, x, height, width)] = 1;
+                        }
+                    }
+                }
+
+                result = next;
+            }
+
+            return result;
         }
 
         private static List<int> MakeStarts(int size, int patch, int stride)

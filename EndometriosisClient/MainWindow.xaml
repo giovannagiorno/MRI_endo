@@ -4,176 +4,659 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Сегментация эндометриомы" Height="500" Width="700"
-        WindowStartupLocation="CenterScreen">
+        Title="Сегментация эндометриомы"
+        Width="1138"
+        Height="720"
+        MinWidth="1080"
+        MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="NoResize"
+        Background="Transparent">
 
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="15"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="10"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="10"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="15"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="10"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="20"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#E76584"/>
+        <SolidColorBrush x:Key="AccentDarkBrush" Color="#D84F72"/>
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#FFF0F4"/>
+        <SolidColorBrush x:Key="AccentBorderBrush" Color="#F3BEC9"/>
+        <SolidColorBrush x:Key="InputBorderBrush" Color="#EADDE1"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#4A3640"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9A858E"/>
+        <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFFCFD"/>
 
-        <TextBlock Grid.Row="0"
-                   Text="Добавление пациента и МРТ-исследования"
-                   FontSize="24"
-                   FontWeight="Bold"
-                   HorizontalAlignment="Center"/>
+        <Style x:Key="FlatTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalAlignment="Stretch"
+                                          HorizontalAlignment="Stretch"/>
+                            <TextBlock x:Name="PlaceholderText"
+                                       Text="{TemplateBinding Tag}"
+                                       Foreground="#B9A8AF"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="PlaceholderText"
+                                        Property="Visibility"
+                                        Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <Grid Grid.Row="2">
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="58"/>
+            <Setter Property="Padding" Value="24,0"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="12"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="{StaticResource AccentDarkBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.84"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.48"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OutlineButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="58"/>
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="{StaticResource AccentSoftBrush}"/>
+                                <Setter TargetName="ButtonBorder"
+                                        Property="BorderBrush"
+                                        Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.78"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="WindowControlButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#907D85"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ControlBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ControlBorder"
+                                        Property="Background"
+                                        Value="#FCEAF0"/>
+                                <Setter Property="Foreground"
+                                        Value="{StaticResource AccentDarkBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentProgressBarStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Background" Value="#F6DCE3"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid SnapsToDevicePixels="True">
+                            <Border x:Name="PART_Track"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="6"/>
+                            <Border x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    CornerRadius="6">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#EF7892" Offset="0"/>
+                                        <GradientStop Color="#D94F73" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="10"
+            Background="{StaticResource WindowBackgroundBrush}"
+            BorderBrush="#F2CED6"
+            BorderThickness="1"
+            CornerRadius="24">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="28"
+                              ShadowDepth="3"
+                              Opacity="0.18"
+                              Color="#B66E7F"/>
+        </Border.Effect>
+
+        <Grid ClipToBounds="True">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="160"/>
+                <ColumnDefinition Width="205"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0"
-                       Text="ФИО пациента:"
-                       VerticalAlignment="Center"
-                       FontSize="14"/>
+            <!-- Левая декоративная панель -->
+            <Border Grid.Column="0"
+                    CornerRadius="23,0,0,23">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#F2A5B7" Offset="0"/>
+                        <GradientStop Color="#F8D9E0" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
 
-            <TextBox x:Name="FullNameTextBox"
-                     Grid.Column="1"
-                     Height="30"
-                     FontSize="14"
-                     Padding="6"/>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0"
+                                Margin="34,45,34,0"
+                                HorizontalAlignment="Center">
+                        <Grid Width="105" Height="88">
+                            <Path Fill="#FFF7F9"
+                                  Stroke="#E66B87"
+                                  StrokeThickness="1.3"
+                                  Data="M7,20 L34,20 L43,31 L91,31 C97,31 101,35 100,42 L94,78 C93,84 89,87 83,87 L17,87 C11,87 8,83 8,77 Z"/>
+                            <Path Fill="#FFFFFF"
+                                  Opacity="0.9"
+                                  Data="M12,19 C12,12 16,8 23,8 L47,8 L56,20 L87,20 C91,20 94,23 94,28 L94,31 L43,31 L34,20 Z"/>
+                            <Ellipse Width="34"
+                                     Height="34"
+                                     Fill="#FFF5F8"
+                                     Stroke="#E76584"
+                                     StrokeThickness="1.3"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     Margin="16,20,0,0"/>
+                            <Rectangle Width="20" Height="5"
+                                       RadiusX="2" RadiusY="2"
+                                       Fill="#E76584"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Margin="16,20,0,0"/>
+                            <Rectangle Width="5" Height="20"
+                                       RadiusX="2" RadiusY="2"
+                                       Fill="#E76584"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Margin="16,20,0,0"/>
+                        </Grid>
+
+                        <Border Width="72"
+                                Height="2"
+                                Background="#DD7B91"
+                                CornerRadius="1"
+                                Margin="0,35,0,0"/>
+                    </StackPanel>
+
+                    <Image Grid.Row="1"
+                           Source="/Assets/image-removebg-preview.png"
+                           Margin="18,192,18,17"
+                           Stretch="Uniform"
+                           Opacity="0.82"
+                           IsHitTestVisible="False"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    <Button Grid.Row="2"
+                            Margin="24,0,24,28"
+                            Height="66"
+                            Background="#40FFFFFF"
+                            BorderBrush="#75FFFFFF"
+                            BorderThickness="1"
+                            Foreground="#7A5360"
+                            Cursor="Hand"
+                            Click="LogoutButton_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="LogoutBorder"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="11">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="LogoutBorder"
+                                                Property="Background"
+                                                Value="#72FFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Width="18" Height="18"
+                                  Margin="0,0,10,0"
+                                  Stretch="Uniform"
+                                  Fill="#B65772"
+                                  Data="M10,2 L19,2 L19,22 L10,22 L10,19 L16,19 L16,5 L10,5 Z M9,7 L3,12 L9,17 L9,14 L14,14 L14,10 L9,10 Z"/>
+                            <TextBlock Text="Выйти"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Основная часть окна -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="74"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Пользовательская строка заголовка -->
+                <Grid Grid.Row="0"
+                      Margin="28,14,22,0"
+                      MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Новое исследование"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   FontSize="25"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="Заполните данные пациента и загрузите МРТ-файл"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Top">
+                        <Button Content="—"
+                                Style="{StaticResource WindowControlButtonStyle}"
+                                Click="MinimizeButton_Click"/>
+                        <Button Content="×"
+                                Style="{StaticResource WindowControlButtonStyle}"
+                                FontSize="23"
+                                Click="CloseButton_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Форма -->
+                <Grid Grid.Row="1" Margin="58,12,48,18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="70"/>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="70"/>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="116"/>
+                        <RowDefinition Height="22"/>
+                        <RowDefinition Height="70"/>
+                        <RowDefinition Height="34"/>
+                        <RowDefinition Height="58"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0"
+                               Text="ФИО пациента"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+
+                    <Border Grid.Row="0" Grid.Column="1"
+                            Background="White"
+                            BorderBrush="{StaticResource InputBorderBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="10"
+                            Padding="20,0,16,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="34"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="FullNameTextBox"
+                                     Grid.Column="0"
+                                     Tag="Введите ФИО пациента"
+                                     Style="{StaticResource FlatTextBoxStyle}"/>
+                            <Path Grid.Column="1"
+                                  Width="24" Height="24"
+                                  Stretch="Uniform"
+                                  Fill="#A98C97"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Data="M12,12 C14.21,12 16,10.21 16,8 C16,5.79 14.21,4 12,4 C9.79,4 8,5.79 8,8 C8,10.21 9.79,12 12,12 M12,14 C7.58,14 4,15.79 4,18 L4,20 L20,20 L20,18 C20,15.79 16.42,14 12,14 Z"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0"
+                               Text="Возраст"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+
+                    <Border Grid.Row="2" Grid.Column="1"
+                            Background="White"
+                            BorderBrush="{StaticResource InputBorderBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="10"
+                            Padding="20,0,16,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="34"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="AgeTextBox"
+                                     Grid.Column="0"
+                                     Tag="Введите возраст"
+                                     MaxLength="3"
+                                     Style="{StaticResource FlatTextBoxStyle}"/>
+                            <Path Grid.Column="1"
+                                  Width="24" Height="24"
+                                  Stretch="Uniform"
+                                  Fill="#A98C97"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Data="M19,4 L18,4 L18,2 L16,2 L16,4 L8,4 L8,2 L6,2 L6,4 L5,4 C3.9,4 3,4.9 3,6 L3,19 C3,20.1 3.9,21 5,21 L19,21 C20.1,21 21,20.1 21,19 L21,6 C21,4.9 20.1,4 19,4 M19,19 L5,19 L5,9 L19,9 Z"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0"
+                               Text="Примечание"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Top"
+                               Margin="0,18,0,0"/>
+
+                    <Border Grid.Row="4" Grid.Column="1"
+                            Background="White"
+                            BorderBrush="{StaticResource InputBorderBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="10"
+                            Padding="20,16">
+                        <TextBox x:Name="NotesTextBox"
+                                 Tag="Добавьте примечание при необходимости"
+                                 Style="{StaticResource FlatTextBoxStyle}"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Top"/>
+                    </Border>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0"
+                               Text="Файл МРТ"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+
+                    <Grid Grid.Row="6" Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="205"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Background="White"
+                                BorderBrush="{StaticResource InputBorderBrush}"
+                                BorderThickness="1.2"
+                                CornerRadius="10"
+                                Padding="18,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0"
+                                      Width="25" Height="25"
+                                      Stretch="Uniform"
+                                      Fill="#A98C97"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Data="M19,18 L5,18 C2.24,18 0,15.76 0,13 C0,10.5 1.82,8.43 4.21,8.06 C5.1,4.55 8.28,2 12,2 C16.42,2 20,5.58 20,10 C22.21,10 24,11.79 24,14 C24,16.21 22.21,18 20,18 L14,18 L14,12 L17,12 L12,7 L7,12 L10,12 L10,18 Z"/>
+                                <TextBox x:Name="MriFilePathTextBox"
+                                         Grid.Column="1"
+                                         Tag="Файл не выбран"
+                                         IsReadOnly="True"
+                                         Style="{StaticResource FlatTextBoxStyle}"/>
+                            </Grid>
+                        </Border>
+
+                        <Button Grid.Column="2"
+                                Height="58"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Click="SelectMriFileButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="20" Height="20"
+                                      Margin="0,0,10,0"
+                                      Stretch="Uniform"
+                                      Fill="White"
+                                      Data="M10,4 L4,4 C2.9,4 2,4.9 2,6 L2,18 C2,19.1 2.9,20 4,20 L20,20 C21.1,20 22,19.1 22,18 L22,8 C22,6.9 21.1,6 20,6 L12,6 Z"/>
+                                <TextBlock Text="Выбрать файл"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid Grid.Row="8" Grid.ColumnSpan="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.05*"/>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="1.05*"/>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="1.55*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button x:Name="SaveButton"
+                                Grid.Column="0"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Click="SaveButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="21" Height="21"
+                                      Margin="0,0,11,0"
+                                      Stretch="Uniform"
+                                      Fill="White"
+                                      Data="M4,3 L17,3 L21,7 L21,21 L3,21 L3,3 Z M6,5 L6,10 L17,10 L17,5 Z M7,14 L17,14 L17,20 L7,20 Z"/>
+                                <TextBlock Text="Сохранить"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="2"
+                                Style="{StaticResource OutlineButtonStyle}"
+                                Click="ClearButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="21" Height="21"
+                                      Margin="0,0,11,0"
+                                      Stretch="Uniform"
+                                      Fill="{StaticResource AccentBrush}"
+                                      Data="M16,3 L21,8 L11,18 L6,18 L6,13 Z M4,20 L14,20 L14,22 L4,22 Z M5,12 L10,17 L8,19 L3,14 Z"/>
+                                <TextBlock Text="Очистить"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="4"
+                                Style="{StaticResource OutlineButtonStyle}"
+                                Click="OpenStudyListButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="22" Height="22"
+                                      Margin="0,0,11,0"
+                                      Stretch="Uniform"
+                                      Fill="{StaticResource AccentBrush}"
+                                      Data="M3,5 L6,5 L6,8 L3,8 Z M8,5 L21,5 L21,8 L8,8 Z M3,11 L6,11 L6,14 L3,14 Z M8,11 L21,11 L21,14 L8,14 Z M3,17 L6,17 L6,20 L3,20 Z M8,17 L21,17 L21,20 L8,20 Z"/>
+                                <TextBlock Text="Список исследований"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+
+                <!-- Статус и прогресс обработки -->
+                <Border Grid.Row="2"
+                        Margin="28,0,28,26"
+                        Padding="22,17"
+                        Background="#FFF2F5"
+                        BorderBrush="#F6CFD8"
+                        BorderThickness="1"
+                        CornerRadius="15">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="46"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Width="38"
+                                    Height="38"
+                                    CornerRadius="19"
+                                    Background="White"
+                                    BorderBrush="#ED9CAE"
+                                    BorderThickness="1.3"
+                                    HorizontalAlignment="Left">
+                                <TextBlock x:Name="StatusIconTextBlock"
+                                           Text="✓"
+                                           Foreground="{StaticResource AccentDarkBrush}"
+                                           FontSize="22"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <TextBlock x:Name="StatusTextBlock"
+                                       Grid.Column="1"
+                                       Text="Готово к работе."
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       FontSize="17"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"
+                                       Margin="8,0,14,0"/>
+
+                            <TextBlock x:Name="ProgressPercentTextBlock"
+                                       Grid.Column="2"
+                                       Text="0%"
+                                       Foreground="{StaticResource AccentDarkBrush}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
+                        </Grid>
+
+                        <ProgressBar x:Name="SegmentationProgressBar"
+                                     Grid.Row="1"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Value="0"
+                                     Margin="0,14,0,0"
+                                     Style="{StaticResource AccentProgressBarStyle}"
+                                     Visibility="Collapsed"/>
+                    </Grid>
+                </Border>
+            </Grid>
         </Grid>
-
-        <Grid Grid.Row="4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="160"/>
-                <ColumnDefinition Width="200"/>
-            </Grid.ColumnDefinitions>
-
-            <TextBlock Grid.Column="0"
-                       Text="Возраст:"
-                       VerticalAlignment="Center"
-                       FontSize="14"/>
-
-            <TextBox x:Name="AgeTextBox"
-                     Grid.Column="1"
-                     Height="30"
-                     FontSize="14"
-                     Padding="6"/>
-        </Grid>
-
-        <Grid Grid.Row="6">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="160"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <TextBlock Grid.Column="0"
-                       Text="Примечание:"
-                       VerticalAlignment="Top"
-                       FontSize="14"
-                       Margin="0,6,0,0"/>
-
-            <TextBox x:Name="NotesTextBox"
-                     Grid.Column="1"
-                     Height="80"
-                     FontSize="14"
-                     Padding="6"
-                     TextWrapping="Wrap"
-                     AcceptsReturn="True"
-                     VerticalScrollBarVisibility="Auto"/>
-        </Grid>
-
-        <Grid Grid.Row="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="160"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="140"/>
-            </Grid.ColumnDefinitions>
-
-            <TextBlock Grid.Column="0"
-                       Text="Файл МРТ:"
-                       VerticalAlignment="Center"
-                       FontSize="14"/>
-
-            <TextBox x:Name="MriFilePathTextBox"
-                     Grid.Column="1"
-                     Height="30"
-                     FontSize="14"
-                     Padding="6"
-                     IsReadOnly="True"
-                     Margin="0,0,10,0"/>
-
-            <Button Grid.Column="2"
-                    Content="Выбрать файл"
-                    Height="30"
-                    FontSize="14"
-                    Click="SelectMriFileButton_Click"/>
-        </Grid>
-
-        <StackPanel Grid.Row="10"
-            Orientation="Horizontal"
-            HorizontalAlignment="Center">
-            <Button x:Name="SaveButton"
-            Content="Сохранить"
-            Width="120"
-            Height="40"
-            FontSize="14"
-            Margin="0,0,10,0"
-            Click="SaveButton_Click"/>
-
-            <Button Content="Очистить"
-            Width="120"
-            Height="40"
-            FontSize="14"
-            Margin="0,0,10,0"
-            Click="ClearButton_Click"/>
-
-            <Button Content="Список исследований"
-            Width="180"
-            Height="40"
-            FontSize="14"
-                    Margin="0,0,10,0"
-            Click="OpenStudyListButton_Click"/>
-
-            <Button Content="Выйти из аккаунта"
-            Width="120"
-            Height="40"
-            Click="LogoutButton_Click"/>
-        </StackPanel>
-
-        <Border Grid.Row="12"
-        BorderBrush="LightGray"
-        BorderThickness="1"
-        CornerRadius="6"
-        Padding="12">
-            <StackPanel>
-
-                <TextBlock x:Name="StatusTextBlock"
-                   Text="Готово к работе."
-                   FontSize="14"
-                   TextWrapping="Wrap"/>
-
-                <ProgressBar x:Name="SegmentationProgressBar"
-                     Height="18"
-                     Minimum="0"
-                     Maximum="100"
-                     Value="0"
-                     Visibility="Collapsed"
-                     Margin="0,10,0,0"/>
-
-                <TextBlock x:Name="ProgressPercentTextBlock"
-                   Text="0%"
-                   FontSize="13"
-                   HorizontalAlignment="Center"
-                   Visibility="Collapsed"
-                   Margin="0,5,0,0"/>
-
-            </StackPanel>
-        </Border>
-    </Grid>
+    </Border>
 </Window>

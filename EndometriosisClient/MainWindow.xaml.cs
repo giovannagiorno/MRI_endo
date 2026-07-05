@@ -2,10 +2,11 @@
 using EndometriosisClient.Services;
 using Microsoft.Win32;
 using System;
+using System.ComponentModel;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
-using System.ComponentModel;
+using System.Windows.Input;
 
 namespace EndometriosisClient
 {
@@ -31,6 +32,22 @@ namespace EndometriosisClient
             _segmentationService = new OnnxSegmentationService();
 
             Title = $"Система анализа МРТ — {_currentUser.FullName}";
+        }
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Left)
+                DragMove();
+        }
+
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
@@ -75,6 +92,7 @@ namespace EndometriosisClient
             {
                 _selectedMriFilePath = openFileDialog.FileName;
                 MriFilePathTextBox.Text = _selectedMriFilePath;
+                StatusIconTextBlock.Text = "✓";
                 StatusTextBlock.Text = "Файл МРТ выбран.";
             }
         }
@@ -110,6 +128,8 @@ namespace EndometriosisClient
                 SegmentationProgressBar.IsIndeterminate = false;
                 SegmentationProgressBar.Value = 0;
                 ProgressPercentTextBlock.Text = "0%";
+                ProgressPercentTextBlock.Visibility = Visibility.Visible;
+                StatusIconTextBlock.Text = "…";
                 StatusTextBlock.Text = "Сохранение данных и локальная сегментация МРТ...";
 
                 string savedMriPath = _fileStorageService.SaveMRIFile(_selectedMriFilePath);
@@ -136,11 +156,10 @@ namespace EndometriosisClient
                     segmentationResponse.Conclusion,
                     segmentationResponse.PreviewImagePath);
 
+                StatusIconTextBlock.Text = "✓";
                 StatusTextBlock.Text =
-                    $"Данные успешно сохранены.\n" +
-                    $"Пациент ID: {patient.Id}\n" +
-                    $"Исследование ID: {study.Id}\n" +
-                    $"Результат ID: {segmentationResult.Id}";
+                    $"Данные успешно сохранены. Пациент ID: {patient.Id}; " +
+                    $"исследование ID: {study.Id}; результат ID: {segmentationResult.Id}.";
 
                 var resultWindow = new ResultWindow(
                     patient.FullName,
@@ -164,6 +183,7 @@ namespace EndometriosisClient
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
 
+                StatusIconTextBlock.Text = "!";
                 StatusTextBlock.Text = "Произошла ошибка при сохранении.";
             }
             finally
@@ -172,6 +192,7 @@ namespace EndometriosisClient
                 SegmentationProgressBar.Visibility = Visibility.Collapsed;
                 SegmentationProgressBar.IsIndeterminate = false;
                 ProgressPercentTextBlock.Text = string.Empty;
+                ProgressPercentTextBlock.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -183,9 +204,12 @@ namespace EndometriosisClient
             MriFilePathTextBox.Clear();
 
             _selectedMriFilePath = string.Empty;
+            StatusIconTextBlock.Text = "✓";
             StatusTextBlock.Text = "Форма очищена.";
+            SegmentationProgressBar.Value = 0;
+            SegmentationProgressBar.Visibility = Visibility.Collapsed;
+            ProgressPercentTextBlock.Visibility = Visibility.Collapsed;
         }
-
 
         private void OpenStudyListButton_Click(object sender, RoutedEventArgs e)
         {

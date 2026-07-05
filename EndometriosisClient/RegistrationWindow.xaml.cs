@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows;
+using System.Windows.Input;
 using EndometriosisClient.Models;
 using EndometriosisClient.Services;
 
@@ -15,6 +16,12 @@ namespace EndometriosisClient
         {
             InitializeComponent();
             _authService = new AuthService();
+            Loaded += RegistrationWindow_Loaded;
+        }
+
+        private void RegistrationWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            FullNameTextBox.Focus();
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
@@ -98,6 +105,30 @@ namespace EndometriosisClient
         {
             DialogResult = false;
             Close();
+        }
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
+        }
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+                DragMove();
+        }
+
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                RegisterButton_Click(sender, new RoutedEventArgs());
+            }
+            else if (e.Key == Key.Escape)
+            {
+                CancelButton_Click(sender, new RoutedEventArgs());
+            }
         }
     }
 }
